@@ -1,0 +1,20 @@
+# CMake build directories and artifacts
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# macOS system files
+.DS_Store
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*~
+
+# Temporary files and logs
+*.log
+output.txt
+.cache
