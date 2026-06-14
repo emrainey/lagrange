@@ -113,8 +113,8 @@ void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
         double dx = xpos - last_mouse_x;
         double dy = ypos - last_mouse_y;
 
-        camera.theta += dx * 0.005;
-        camera.phi += dy * 0.005;
+        camera.theta -= dx * 0.005;
+        camera.phi -= dy * 0.005;
 
         if (camera.phi <= 0) camera.phi = 0.0001;
         if (camera.phi >= PI) camera.phi = PI - 0.0001;

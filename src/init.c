@@ -86,7 +86,7 @@ void init(int reinit) {
 
     RenderText = 1;
     RenderOrbit = 0;
-    RenderMovement = 0;
+    RenderMovement = 1;
     RenderHelp = 0;
 
     for (B3_Trail.index = 0; B3_Trail.index < TRAIL_LEN; B3_Trail.index++) {

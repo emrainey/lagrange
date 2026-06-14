@@ -55,7 +55,7 @@
 #define MIN_ZOOM                (1000)
 #define TRAIL_LEN               (10000)
 
-#define KEPLER_FUDGE            (100)
+#define KEPLER_FUDGE            (8333)
 #define GRAVITY_FUDGE           (pow(10,-21))
 
 #define NUM_STARS               (10000)
@@ -216,6 +216,10 @@ void VecNormalize(Vec *v);
 Vec gravity(Body one, Body two);
 double EventHorizion(Body blackhole);
 void LagrangePointOne(Vec *D, Body one, Body two);
+void LagrangePointTwo(Vec *D, Body one, Body two);
+void LagrangePointThree(Vec *D, Body one, Body two);
+void LagrangePointFour(Vec *D, Body one, Body two);
+void LagrangePointFive(Vec *D, Body one, Body two);
 void  kepler_firstlaw(Vec *v, double a, double b,double t);
 double kepler_thirdlaw_period(double radius);
 double kepler_thirdlaw_radius(double period);

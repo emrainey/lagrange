@@ -45,6 +45,10 @@ void movesystem(void) {
 
     // move lagrange points
     LagrangePointOne(&(lpoints[0].p), B1, B2);
+    LagrangePointTwo(&(lpoints[1].p), B1, B2);
+    LagrangePointThree(&(lpoints[2].p), B1, B2);
+    LagrangePointFour(&(lpoints[3].p), B1, B2);
+    LagrangePointFive(&(lpoints[4].p), B1, B2);
 
     // B3 !!!
     if (RenderMovement) {

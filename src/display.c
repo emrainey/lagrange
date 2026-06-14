@@ -91,16 +91,20 @@ void drawscreen(void) {
     // draw the Lagrange points
     if (RenderText) {
         RenderEllipticalOrbit(0, 0, B2.a, B2.b, B2.e, 0, 0.01);
-        text.x = lpoints[0].p.x;
-        text.y = lpoints[0].p.y;
-        text.z = lpoints[0].p.z - 100;
         glColor3ub(255, 255, 255);
-        print3DText(text, GLUT_BITMAP_HELVETICA_10, "Lagrange Point 1");
+        for (i = 0; i < 5; i++) {
+            text.x = lpoints[i].p.x;
+            text.y = lpoints[i].p.y;
+            text.z = lpoints[i].p.z - 100;
+            print3DText(text, GLUT_BITMAP_HELVETICA_10, "L%d", i + 1);
+        }
     }
     glColor3ub(255, 255, 255);
     glPushMatrix();
     glBegin(GL_POINTS);
-    glVertex3f(lpoints[0].p.x, lpoints[0].p.y, lpoints[0].p.z);
+    for (i = 0; i < 5; i++) {
+        glVertex3f(lpoints[i].p.x, lpoints[i].p.y, lpoints[i].p.z);
+    }
     glEnd();
     glPopMatrix();
 

@@ -70,12 +70,70 @@ double EventHorizion(Body blackhole) {
 }
 
 void LagrangePointOne(Vec *D, Body one, Body two) {
-    static double d1;
+    double R;
+    double r;
+    Vec dir;
 
-    VecSub(D, two.p, one.p);
-    d1 = VecAbs(*D) / (1 + sqrt(one.mass / two.mass));
-    VecNormalize(D);
-    VecScale(D, d1);
+    VecSub(&dir, two.p, one.p);
+    R = VecAbs(dir);
+    r = R * cbrt(two.mass / (3.0 * one.mass));
+    VecNormalize(&dir);
+    VecScale(&dir, R - r);
+    VecAdd(D, one.p, dir);
+}
+
+void LagrangePointTwo(Vec *D, Body one, Body two) {
+    double R;
+    double r;
+    Vec dir;
+
+    VecSub(&dir, two.p, one.p);
+    R = VecAbs(dir);
+    r = R * cbrt(two.mass / (3.0 * one.mass));
+    VecNormalize(&dir);
+    VecScale(&dir, R + r);
+    VecAdd(D, one.p, dir);
+}
+
+void LagrangePointThree(Vec *D, Body one, Body two) {
+    double R;
+    double r_L3;
+    Vec dir;
+
+    VecSub(&dir, two.p, one.p);
+    R = VecAbs(dir);
+    r_L3 = R * (1.0 + (7.0 / 12.0) * (two.mass / one.mass));
+    VecNormalize(&dir);
+    VecScale(&dir, -r_L3);
+    VecAdd(D, one.p, dir);
+}
+
+void LagrangePointFour(Vec *D, Body one, Body two) {
+    Vec dir;
+    double c = cos(PI / 3.0);
+    double s = sin(PI / 3.0);
+    double rx, ry;
+
+    VecSub(&dir, two.p, one.p);
+    rx = dir.x * c - dir.y * s;
+    ry = dir.x * s + dir.y * c;
+    dir.x = rx;
+    dir.y = ry;
+    VecAdd(D, one.p, dir);
+}
+
+void LagrangePointFive(Vec *D, Body one, Body two) {
+    Vec dir;
+    double c = cos(PI / 3.0);
+    double s = sin(PI / 3.0);
+    double rx, ry;
+
+    VecSub(&dir, two.p, one.p);
+    rx = dir.x * c + dir.y * s;
+    ry = -dir.x * s + dir.y * c;
+    dir.x = rx;
+    dir.y = ry;
+    VecAdd(D, one.p, dir);
 }
 
 void kepler_firstlaw(Vec *v, double a, double b, double t) {
