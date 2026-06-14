@@ -40,8 +40,7 @@ void VecNormalize(Vec *v) {
     double mag;
 
     mag = VecAbs(*v);
-    if (mag == 0.0)
-        return;
+    if (mag == 0.0) return;
 
     v->x /= mag;
     v->y /= mag;

@@ -8,10 +8,10 @@
  *INCLUDE
  ***********************************************************************/
 
-#include "lagrange.h"
+#include <stdarg.h>
 #include <stdlib.h>
 #include <strings.h>
-#include <stdarg.h>
+#include "lagrange.h"
 
 /***********************************************************************
  *STATICS (VAR's, PROTOTYPES, and STRUCTS)
@@ -45,7 +45,7 @@ GLfloat mat_shiny = 100;
 GLfloat mat_emission[] = {0, 0, 0, 1};
 
 static void drawSphere(double radius, int slices, int stacks) {
-    GLUquadric* quad = gluNewQuadric();
+    GLUquadric *quad = gluNewQuadric();
     if (quad) {
         gluQuadricDrawStyle(quad, GLU_FILL);
         gluQuadricNormals(quad, GLU_SMOOTH);
@@ -162,7 +162,9 @@ void drawframe(void) {
 
         glColor3ub(255, 255, 255);
         glDisable(GL_LIGHTING);
-        print3DText(text, GLUT_BITMAP_HELVETICA_10, "Mass=%1.2fx10^%i", (B1.mass / pow(10, (int)lround(log10(B1.mass)))), (int)lround(log10(B1.mass)));
+        print3DText(
+            text, GLUT_BITMAP_HELVETICA_10, "Mass=%1.2fx10^%i", (B1.mass / pow(10, (int)lround(log10(B1.mass)))), (int)lround(log10(B1.mass))
+        );
         glEnable(GL_LIGHTING);
     }
 
@@ -187,7 +189,9 @@ void drawframe(void) {
         text.z = B2.p.z - B2.radius - 100;
         glDisable(GL_LIGHTING);
         glColor3ub(255, 255, 255);
-        print3DText(text, GLUT_BITMAP_HELVETICA_10, "Mass=%1.2fx10^%i", (B2.mass / pow(10, (int)lround(log10(B2.mass)))), (int)lround(log10(B2.mass)));
+        print3DText(
+            text, GLUT_BITMAP_HELVETICA_10, "Mass=%1.2fx10^%i", (B2.mass / pow(10, (int)lround(log10(B2.mass)))), (int)lround(log10(B2.mass))
+        );
         glEnable(GL_LIGHTING);
     }
 
