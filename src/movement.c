@@ -64,8 +64,6 @@ void movesystem(void) {
 
     // Update trail
     if (RenderMovement) AddTrailPoint(B3.p);
-
-    glutPostRedisplay();
 }
 
 /***********************************************************************

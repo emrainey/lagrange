@@ -12,7 +12,6 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 # Find dependencies
 # Find OpenGL natively as a framework on macOS first
 find_package(OpenGL REQUIRED)
-find_package(GLUT REQUIRED)
 
 # Prefer Homebrew/Macports for other dependencies (like GLFW and JPEG)
 set(CMAKE_FIND_FRAMEWORK LAST)
@@ -50,7 +49,6 @@ endif()
 target_link_libraries(lagrange PRIVATE
     OpenGL::GL
     OpenGL::GLU
-    GLUT::GLUT
     glfw
     JPEG::JPEG
 )

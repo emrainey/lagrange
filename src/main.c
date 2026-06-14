@@ -14,6 +14,10 @@
  *MAIN
  ***********************************************************************/
 
+static void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    reshapescreen(width, height);
+}
+
 int main(int argc, char* argv[]) {
     char title[80];
 
@@ -25,23 +29,45 @@ int main(int argc, char* argv[]) {
 
     Timer = 0;
 
+    if (!glfwInit()) {
+        fprintf(stderr, "Failed to initialize GLFW\n");
+        return -1;
+    }
+
+    glfwWindowHint(GLFW_SAMPLES, 4);
+
+    GLFWwindow* window = glfwCreateWindow(640, 480, title, NULL, NULL);
+    if (!window) {
+        fprintf(stderr, "Failed to create GLFW window\n");
+        glfwTerminate();
+        return -1;
+    }
+
+    glfwMakeContextCurrent(window);
+    glfwSwapInterval(1);
+
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
+    glfwSetKeyCallback(window, key_callback);
+    glfwSetMouseButtonCallback(window, mouse_button_callback);
+    glfwSetCursorPosCallback(window, cursor_position_callback);
+    glfwSetScrollCallback(window, scroll_callback);
+
+    glfwGetFramebufferSize(window, &WindowWidth, &WindowHeight);
+    reshapescreen(WindowWidth, WindowHeight);
+
     init(0);
-
-    glutInitDisplayMode(GLUT_RGBA | GLUT_DEPTH | GLUT_DOUBLE | GLUT_MULTISAMPLE);
-    glutInitWindowPosition(100, 100);
-    glutInitWindowSize(640, 480);
-    glutInit(&argc, argv);
-
-    glutCreateWindow(title);
-
-    glutKeyboardFunc(keyboardevent);
-    glutSpecialFunc(speckeyevent);
-    glutDisplayFunc(drawscreen);
-    glutReshapeFunc(reshapescreen);
-    glutIdleFunc(movesystem);
 
     Fps = 25;
     Start = clock();
 
-    glutMainLoop();
+    while (!glfwWindowShouldClose(window)) {
+        movesystem();
+        drawscreen();
+        glfwSwapBuffers(window);
+        glfwPollEvents();
+    }
+
+    glfwDestroyWindow(window);
+    glfwTerminate();
+    return 0;
 }

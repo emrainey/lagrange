@@ -44,6 +44,16 @@ GLfloat mat_specular[] = {1, 1, 1, 1};
 GLfloat mat_shiny = 100;
 GLfloat mat_emission[] = {0, 0, 0, 1};
 
+static void drawSphere(double radius, int slices, int stacks) {
+    GLUquadric* quad = gluNewQuadric();
+    if (quad) {
+        gluQuadricDrawStyle(quad, GLU_FILL);
+        gluQuadricNormals(quad, GLU_SMOOTH);
+        gluSphere(quad, radius, slices, stacks);
+        gluDeleteQuadric(quad);
+    }
+}
+
 /***********************************************************************
  *GLOBAL FUNCTIONS
  ***********************************************************************/
@@ -128,8 +138,6 @@ void drawscreen(void) {
 
     // this is will render all the screen text
     RenderScreenText();
-
-    glutSwapBuffers();
 }
 
 void drawframe(void) {
@@ -144,7 +152,7 @@ void drawframe(void) {
 
     glColor3ub(255, 255, 0);
     glPushMatrix();
-    glutSolidSphere(B1.radius, 20, 20);
+    drawSphere(B1.radius, 20, 20);
     glPopMatrix();
 
     if (RenderText) {
@@ -170,7 +178,7 @@ void drawframe(void) {
     glColor3ub(0, 0, 255);
     glPushMatrix();
     glTranslated(B2.p.x, B2.p.y, B2.p.z);
-    glutSolidSphere(B2.radius, 20, 20);
+    drawSphere(B2.radius, 20, 20);
     glPopMatrix();
 
     if (RenderText) {
@@ -195,7 +203,7 @@ void drawframe(void) {
     glColor3ub(128, 0, 128);
     glPushMatrix();
     glTranslated(B3.p.x, B3.p.y, B3.p.z);
-    glutSolidSphere(B3.radius, 20, 20);
+    drawSphere(B3.radius, 20, 20);
     glPopMatrix();
 
     if (RenderText) {
@@ -241,6 +249,7 @@ static void print3DText(Vec p, void *font, char *format, ...) {
     int i, len;
     va_list args;
     static char buffer[255];
+    (void)font;
 
     va_start(args, format);
     vsprintf(buffer, format, args);
@@ -249,9 +258,18 @@ static void print3DText(Vec p, void *font, char *format, ...) {
     glRasterPos3d(p.x, p.y, p.z);
     len = strlen(buffer);
 
-    for (i = 0; i < len; i++) glutBitmapCharacter(font, buffer[i]);
+    glPixelStorei(GL_UNPACK_LSB_FIRST, GL_TRUE);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    for (i = 0; i < len; i++) {
+        GLubyte char_bitmap[8];
+        for (int row = 0; row < 8; row++) {
+            char_bitmap[row] = (GLubyte)font8x8_basic[(unsigned char)buffer[i]][7 - row];
+        }
+        glBitmap(8, 8, 0, 0, 8, 0, char_bitmap);
+    }
 }
 /*****************************************************************************
+ *
  *
  *
  *
@@ -260,6 +278,7 @@ static void print2DText(int x, int y, void *font, char *format, ...) {
     int i, len;
     va_list args;
     static char buffer[255];
+    (void)font;
 
     va_start(args, format);
     vsprintf(buffer, format, args);
@@ -267,7 +286,16 @@ static void print2DText(int x, int y, void *font, char *format, ...) {
 
     glRasterPos2i(x, y);
     len = strlen(buffer);
-    for (i = 0; i < len; i++) glutBitmapCharacter(font, buffer[i]);
+
+    glPixelStorei(GL_UNPACK_LSB_FIRST, GL_TRUE);
+    glPixelStorei(GL_UNPACK_ALIGNMENT, 1);
+    for (i = 0; i < len; i++) {
+        GLubyte char_bitmap[8];
+        for (int row = 0; row < 8; row++) {
+            char_bitmap[row] = (GLubyte)font8x8_basic[(unsigned char)buffer[i]][7 - row];
+        }
+        glBitmap(8, 8, 0, 0, 8, 0, char_bitmap);
+    }
 }
 
 /*****************************************************************************

@@ -14,86 +14,118 @@
  *GLOBAL FUNCTIONS
  ***********************************************************************/
 
-void keyboardevent(unsigned char key, int x, int y) {
-#ifdef PRINT_KEY
-    printf("keyboardevent(): key \"%c\" [0x%02x]\n", key, key);
-#endif
-    switch (key) {
-        case 27:
-            exit(0);
-            break;
-        case 'w':
-            camera.phi -= PI / 200;
-            if (camera.phi <= 0) camera.phi = 0;
-            break;
-        case 's':
-            camera.phi += PI / 200;
-            if (camera.phi >= PI) camera.phi = PI;
-            break;
-        case 'd':
-            camera.theta += PI / 100;
-            break;
-        case 'a':
-            camera.theta -= PI / 100;
-            break;
-        case 'q':
-            if (camera.radius < ACCEL_RADIUS)
-                camera.accel = 40;
-            else if (camera.radius < MAX_ZOOM)
-                camera.accel += 20;
-            camera.radius += camera.accel;
-            if (camera.radius >= MAX_ZOOM) camera.radius = MAX_ZOOM;
-            break;
-        case 'e':
-            if (camera.radius < ACCEL_RADIUS)
-                camera.accel = 40;
-            else if (camera.radius < MAX_ZOOM)
-                camera.accel -= 20;
-            if (camera.accel < 40) camera.accel = 40;
-            camera.radius -= camera.accel;
-            if (camera.radius <= MIN_ZOOM) camera.radius = MIN_ZOOM;
-            break;
-        case 'r':
-            TOGGLE(RenderText);
-            TOGGLE(RenderOrbit);
-            break;
-        case 'f':
-            TOGGLE(RenderMovement);
-            break;
-        case 'v':
-            glutFullScreen();
-            glutSetCursor(GLUT_CURSOR_NONE);
-            break;
-        case 'b':
-            glutReshapeWindow(WindowWidth / 2, WindowHeight / 2);
-            glutPositionWindow(50, 50);
-            glutSetCursor(GLUT_CURSOR_INHERIT);
-            break;
-        case 'h':
-            TOGGLE(RenderHelp);
-            break;
-        case 'g':
-            init(1);
-            break;
-        case 'm':
-            TOGGLE(MotionBlur);
-            break;
-        case ',':
-            AccumCount++;
-            if (AccumCount == 11) AccumCount = 10;
-            break;
-        case '.':
-            AccumCount--;
-            if (AccumCount == 0) AccumCount = 1;
-            break;
-        default:
-            break;
+static double last_mouse_x = 0;
+static double last_mouse_y = 0;
+static int right_mouse_pressed = 0;
+
+void key_callback(GLFWwindow* window, int key, int scancode, int action, int mods) {
+    if (action == GLFW_PRESS || action == GLFW_REPEAT) {
+        switch (key) {
+            case GLFW_KEY_ESCAPE:
+                glfwSetWindowShouldClose(window, GLFW_TRUE);
+                break;
+            case GLFW_KEY_W:
+                camera.phi -= PI / 200;
+                if (camera.phi <= 0) camera.phi = 0.0001;
+                break;
+            case GLFW_KEY_S:
+                camera.phi += PI / 200;
+                if (camera.phi >= PI) camera.phi = PI - 0.0001;
+                break;
+            case GLFW_KEY_D:
+                camera.theta += PI / 100;
+                break;
+            case GLFW_KEY_A:
+                camera.theta -= PI / 100;
+                break;
+            case GLFW_KEY_Q:
+                if (camera.radius < ACCEL_RADIUS)
+                    camera.accel = 40;
+                else if (camera.radius < MAX_ZOOM)
+                    camera.accel += 20;
+                camera.radius += camera.accel;
+                if (camera.radius >= MAX_ZOOM) camera.radius = MAX_ZOOM;
+                break;
+            case GLFW_KEY_E:
+                if (camera.radius < ACCEL_RADIUS)
+                    camera.accel = 40;
+                else if (camera.radius < MAX_ZOOM)
+                    camera.accel -= 20;
+                if (camera.accel < 40) camera.accel = 40;
+                camera.radius -= camera.accel;
+                if (camera.radius <= MIN_ZOOM) camera.radius = MIN_ZOOM;
+                break;
+            case GLFW_KEY_R:
+                TOGGLE(RenderText);
+                TOGGLE(RenderOrbit);
+                break;
+            case GLFW_KEY_F:
+                TOGGLE(RenderMovement);
+                break;
+            case GLFW_KEY_V: {
+                GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+                const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+                glfwSetWindowMonitor(window, monitor, 0, 0, mode->width, mode->height, mode->refreshRate);
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+                break;
+            }
+            case GLFW_KEY_B: {
+                glfwSetWindowMonitor(window, NULL, 50, 50, WindowWidth / 2, WindowHeight / 2, 0);
+                glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+                break;
+            }
+            case GLFW_KEY_H:
+                TOGGLE(RenderHelp);
+                break;
+            case GLFW_KEY_G:
+                init(1);
+                break;
+            case GLFW_KEY_M:
+                TOGGLE(MotionBlur);
+                break;
+            case GLFW_KEY_COMMA:
+                AccumCount++;
+                if (AccumCount == 11) AccumCount = 10;
+                break;
+            case GLFW_KEY_PERIOD:
+                AccumCount--;
+                if (AccumCount == 0) AccumCount = 1;
+                break;
+            default:
+                break;
+        }
     }
-    glutPostRedisplay();
 }
 
-void speckeyevent(int key, int x, int y) {
-#ifdef PRINT_KEY
-    printf("speckeyevent(): key [0x%08x]\n", key, key);
-#endif
+void mouse_button_callback(GLFWwindow* window, int button, int action, int mods) {
+    if (button == GLFW_MOUSE_BUTTON_RIGHT) {
+        if (action == GLFW_PRESS) {
+            right_mouse_pressed = 1;
+            glfwGetCursorPos(window, &last_mouse_x, &last_mouse_y);
+        } else if (action == GLFW_RELEASE) {
+            right_mouse_pressed = 0;
+        }
+    }
+}
+
+void cursor_position_callback(GLFWwindow* window, double xpos, double ypos) {
+    if (right_mouse_pressed) {
+        double dx = xpos - last_mouse_x;
+        double dy = ypos - last_mouse_y;
+
+        camera.theta += dx * 0.005;
+        camera.phi += dy * 0.005;
+
+        if (camera.phi <= 0) camera.phi = 0.0001;
+        if (camera.phi >= PI) camera.phi = PI - 0.0001;
+
+        last_mouse_x = xpos;
+        last_mouse_y = ypos;
+    }
+}
+
+void scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
+    camera.radius -= yoffset * 200.0;
+    if (camera.radius < MIN_ZOOM) camera.radius = MIN_ZOOM;
+    if (camera.radius > MAX_ZOOM) camera.radius = MAX_ZOOM;
 }
