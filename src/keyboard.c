@@ -62,6 +62,21 @@ void key_callback(GLFWwindow* window, int key, int scancode, int action, int mod
             case GLFW_KEY_F:
                 TOGGLE(RenderMovement);
                 break;
+            case GLFW_KEY_C:
+                RenderVectorField = (RenderVectorField + 1) % 3;
+                break;
+            case GLFW_KEY_X:
+                if (B3.mass < 1.0e20) {
+                    B3.mass = 2.0 * pow(10, 27);
+                } else {
+                    B3.mass = 2.0 * pow(10, 10);
+                }
+                break;
+            case GLFW_KEY_1: spawn_at_lagrange(0); break;
+            case GLFW_KEY_2: spawn_at_lagrange(1); break;
+            case GLFW_KEY_3: spawn_at_lagrange(2); break;
+            case GLFW_KEY_4: spawn_at_lagrange(3); break;
+            case GLFW_KEY_5: spawn_at_lagrange(4); break;
             case GLFW_KEY_V: {
                 GLFWmonitor* monitor = glfwGetPrimaryMonitor();
                 const GLFWvidmode* mode = glfwGetVideoMode(monitor);

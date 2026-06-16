@@ -160,6 +160,7 @@ int RenderText;
 int RenderOrbit;
 int RenderMovement;
 int RenderHelp;
+int RenderVectorField;
 
 int MotionBlur;
 int AccumCount;
@@ -195,6 +196,8 @@ void updatecamera(void);
 void initscreen(void);
 void drawscreen(void);
 void reshapescreen(int width, int height);
+void RenderGravityVectorField(void);
+void spawn_at_lagrange(int index);
 
 void init(int reinit);
 

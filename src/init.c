@@ -88,6 +88,7 @@ void init(int reinit) {
     RenderOrbit = 0;
     RenderMovement = 1;
     RenderHelp = 0;
+    RenderVectorField = 0;
 
     for (B3_Trail.index = 0; B3_Trail.index < TRAIL_LEN; B3_Trail.index++) {
         B3_Trail.trail[B3_Trail.index].x = B3.p.x;

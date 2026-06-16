@@ -54,6 +54,156 @@ static void drawSphere(double radius, int slices, int stacks) {
     }
 }
 
+void RenderGravityVectorField(void) {
+    double radius = camera.radius;
+    if (radius < 1000) radius = 1000;
+
+    double log_rad = log10(radius);
+    double power_of_10 = pow(10.0, floor(log_rad));
+    double ratio = radius / power_of_10;
+    double spacing;
+    if (ratio < 2.0) {
+        spacing = power_of_10 / 5.0;
+    } else if (ratio < 5.0) {
+        spacing = power_of_10 / 2.0;
+    } else {
+        spacing = power_of_10;
+    }
+
+    double grid_extent = radius * 1.5;
+    double max_len = spacing * 0.8;
+
+    double start_x = floor((camera.at.x - grid_extent) / spacing) * spacing;
+    double end_x = ceil((camera.at.x + grid_extent) / spacing) * spacing;
+    double start_y = floor((camera.at.y - grid_extent) / spacing) * spacing;
+    double end_y = ceil((camera.at.y + grid_extent) / spacing) * spacing;
+
+    double A_ref = (G * B1.mass) / (B2.a * B2.a);
+
+    double com_x = 0.0, com_y = 0.0;
+    double omega = 0.0;
+    if (RenderVectorField == 2) {
+        double total_mass = B1.mass + B2.mass;
+        com_x = (B1.mass * B1.p.x + B2.mass * B2.p.x) / total_mass;
+        com_y = (B1.mass * B1.p.y + B2.mass * B2.p.y) / total_mass;
+
+        double period = kepler_thirdlaw_period(B2.a);
+        omega = 2.0 * PI * KEPLER_FUDGE * (1.0 / ((double)Fps * period));
+    }
+
+    glDisable(GL_LIGHTING);
+    glLineWidth(1.0f);
+    glBegin(GL_LINES);
+
+    for (double x = start_x; x <= end_x; x += spacing) {
+        for (double y = start_y; y <= end_y; y += spacing) {
+            double acc_x = 0.0;
+            double acc_y = 0.0;
+            double acc_z = 0.0;
+
+            // Sun (B1)
+            {
+                double dx = B1.p.x - x;
+                double dy = B1.p.y - y;
+                double dz = B1.p.z - 0.0;
+                double dist = sqrt(dx*dx + dy*dy + dz*dz);
+                if (dist < B1.radius) dist = B1.radius;
+                double f = (G * B1.mass) / (dist * dist * dist);
+                acc_x += dx * f;
+                acc_y += dy * f;
+                acc_z += dz * f;
+            }
+
+            // Earth (B2)
+            {
+                double dx = B2.p.x - x;
+                double dy = B2.p.y - y;
+                double dz = B2.p.z - 0.0;
+                double dist = sqrt(dx*dx + dy*dy + dz*dz);
+                if (dist < B2.radius) dist = B2.radius;
+                double f = (G * B2.mass) / (dist * dist * dist);
+                acc_x += dx * f;
+                acc_y += dy * f;
+                acc_z += dz * f;
+            }
+
+            // Probe (B3)
+            {
+                double dx = B3.p.x - x;
+                double dy = B3.p.y - y;
+                double dz = B3.p.z - 0.0;
+                double dist = sqrt(dx*dx + dy*dy + dz*dz);
+                if (dist < B3.radius) dist = B3.radius;
+                double f = (G * B3.mass) / (dist * dist * dist);
+                acc_x += dx * f;
+                acc_y += dy * f;
+                acc_z += dz * f;
+            }
+
+            if (RenderVectorField == 2) {
+                acc_x += omega * omega * (x - com_x);
+                acc_y += omega * omega * (y - com_y);
+            }
+
+            double mag = sqrt(acc_x*acc_x + acc_y*acc_y);
+            if (mag < 1e-25) continue;
+
+            double dir_x = acc_x / mag;
+            double dir_y = acc_y / mag;
+
+            double u = mag / (mag + A_ref);
+            double L = max_len * u;
+
+            float r_val = 0.0f, g_val = 0.0f, b_val = 0.0f;
+            if (u < 0.33f) {
+                float t = u / 0.33f;
+                r_val = 0.0f;
+                g_val = 0.2f + 0.6f * t;
+                b_val = 0.6f + 0.2f * t;
+            } else if (u < 0.66f) {
+                float t = (u - 0.33f) / 0.33f;
+                r_val = 0.8f * t;
+                g_val = 0.8f;
+                b_val = 0.8f * (1.0f - t);
+            } else {
+                float t = (u - 0.66f) / 0.34f;
+                r_val = 0.8f + 0.2f * t;
+                g_val = 0.8f * (1.0f - t);
+                b_val = 0.2f * t;
+            }
+
+            glColor3f(r_val, g_val, b_val);
+
+            double end_x_val = x + dir_x * L;
+            double end_y_val = y + dir_y * L;
+
+            glVertex3f(x, y, 0.0f);
+            glVertex3f(end_x_val, end_y_val, 0.0f);
+
+            double arrow_size = L * 0.25;
+            if (arrow_size > spacing * 0.2) arrow_size = spacing * 0.2;
+
+            double perp_x = -dir_y;
+            double perp_y = dir_x;
+
+            double arrow1_x = end_x_val - dir_x * arrow_size + perp_x * arrow_size * 0.4;
+            double arrow1_y = end_y_val - dir_y * arrow_size + perp_y * arrow_size * 0.4;
+
+            double arrow2_x = end_x_val - dir_x * arrow_size - perp_x * arrow_size * 0.4;
+            double arrow2_y = end_y_val - dir_y * arrow_size - perp_y * arrow_size * 0.4;
+
+            glVertex3f(end_x_val, end_y_val, 0.0f);
+            glVertex3f(arrow1_x, arrow1_y, 0.0f);
+
+            glVertex3f(end_x_val, end_y_val, 0.0f);
+            glVertex3f(arrow2_x, arrow2_y, 0.0f);
+        }
+    }
+
+    glEnd();
+    glEnable(GL_LIGHTING);
+}
+
 /***********************************************************************
  *GLOBAL FUNCTIONS
  ***********************************************************************/
@@ -87,6 +237,10 @@ void drawscreen(void) {
 
     /* Draw the grid */
     RenderLogGrid();
+
+    if (RenderVectorField) {
+        RenderGravityVectorField();
+    }
 
     // draw the Lagrange points
     if (RenderText) {
@@ -324,6 +478,21 @@ static void RenderScreenText(void) {
     if (RenderText) {
         print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "f.p.s.: %lf", Fps);
         print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Run Time: %lf secs", (float)Timer / CLOCKS_PER_SEC);
+
+        if (RenderVectorField == 1) {
+            print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Vector Field: Inertial Gravity");
+        } else if (RenderVectorField == 2) {
+            print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Vector Field: Rotating Frame Effective");
+        } else {
+            print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Vector Field: Off");
+        }
+
+        if (B3.mass < 1.0e20) {
+            print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Probe Mass: Light");
+        } else {
+            print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "Probe Mass: Heavy");
+        }
+
 #ifdef DEBUG
         print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "L1.p = {%lf,%lf,%lf}", lpoints[0].p.x, lpoints[0].p.y, lpoints[0].p.z);
         print2DText(5, start_point += 15, GLUT_BITMAP_HELVETICA_10, "B2.p = {%lf,%lf,%lf}", B2.p.x, B2.p.y, B2.p.z);
@@ -351,6 +520,9 @@ static void RenderScreenText(void) {
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(h) help");
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(r) toggle screen text");
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(f) toggle movement");
+        print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(c) cycle vector field mode");
+        print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(x) toggle probe mass (light/heavy)");
+        print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(1-5) spawn probe at L1-L5");
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(g) reset environment");
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(v) fullscreen (b) 1/4 size screen");
         print2DText(WindowWidth / 3, start_point += 15, GLUT_BITMAP_HELVETICA_10, "(m) motion blur");
